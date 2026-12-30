@@ -66,6 +66,7 @@ public class OsmoticGeneratorBlockEntity extends BlockEntity implements MenuProv
     public final ItemStackHandler itemHandler;
     public int progress;
     private boolean cycleActive;
+    public final RunControl control = new RunControl(this, this::isCycleActive);
     // Snapshot before consuming durability, including the final use of any installed membrane.
     private int cyclePower;
 
@@ -394,6 +395,7 @@ public class OsmoticGeneratorBlockEntity extends BlockEntity implements MenuProv
             if (++progress >= tier.getCycleTicks()) {
                 progress = 0;
                 cycleActive = false;
+                control.cycleFinished();
                 cyclePower = 0;
                 waterTank.fill(new FluidStack(Fluids.WATER, WATER_PER_CYCLE), IFluidHandler.FluidAction.EXECUTE);
                 insertSaltInternal(SALT_PER_CYCLE);
@@ -456,6 +458,7 @@ public class OsmoticGeneratorBlockEntity extends BlockEntity implements MenuProv
 
     /** Current generation rate in FE/t while actively generating, or 0 when idle/paused. */
     public int getCurrentGenerationFe() {
+        if (control.paused()) return 0;
         if (tier == OsmoticGeneratorTier.LARGE && !boundingChecked) {
             return 0;
         }
@@ -702,6 +705,7 @@ public class OsmoticGeneratorBlockEntity extends BlockEntity implements MenuProv
         tag.putInt("Energy", energy.getEnergyStored());
         tag.putInt("Progress", progress);
         tag.putBoolean("CycleActive", cycleActive);
+        control.save(tag);
         tag.putInt("CyclePower", cyclePower);
         tag.put("Brine", brineTank.writeToNBT(new CompoundTag()));
         tag.put("Water", waterTank.writeToNBT(new CompoundTag()));
@@ -716,6 +720,7 @@ public class OsmoticGeneratorBlockEntity extends BlockEntity implements MenuProv
         super.load(tag);
         energy.setEnergySilently(tag.getInt("Energy"));
         cycleActive = tag.getBoolean("CycleActive");
+        control.load(tag);
         cyclePower = cycleActive ? Math.max(0, tag.getInt("CyclePower")) : 0;
         progress = cycleActive ? Math.max(0, tag.getInt("Progress")) : 0;
         brineTank.readFromNBT(tag.getCompound("Brine"));

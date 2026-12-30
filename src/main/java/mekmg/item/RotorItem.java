@@ -31,17 +31,20 @@ public final class RotorItem extends Item {
     @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
 
     public HydroMath.Step generate(ItemStack stack, int weight, int space) {
+        return generate(stack, weight, space, HydroMath.FULL_SPEED);
+    }
+
+    public HydroMath.Step generate(ItemStack stack, int weight, int space, int speed) {
         var t = stack.getOrCreateTag();
         int power = tier.power(), efficiency = material.efficiency(), best = HydroConfig.best();
         int threshold = tier.cells * HydroConfig.THRESHOLD.get();
         long point = 20L * power * efficiency;
-        long denominator = (long) best * threshold;
+        long denominator = (long) best * threshold * HydroMath.FULL_SPEED;
         long wear = HydroMath.rescale(t.getLong("Wear"), t.getLong("Point"), point);
         long oldDenominator = t.getLong("Denominator");
-        long carry = oldDenominator > 0 && oldDenominator <= 24_000_000L
-                ? Math.max(0, Math.min(oldDenominator - 1, t.getLong("Carry"))) * denominator / oldDenominator : 0;
+        long carry = HydroMath.convertCarry(t.getLong("Carry"), oldDenominator, denominator);
         int left = remaining(stack);
-        var step = HydroMath.step(power, efficiency, best, weight, threshold, space, left, carry, wear);
+        var step = HydroMath.step(power, efficiency, best, weight, threshold, space, left, carry, wear, speed);
         t.putInt("HydroUsed", material.life() - left + step.used());
         t.putLong("Wear", step.wear());
         t.putLong("Point", point);

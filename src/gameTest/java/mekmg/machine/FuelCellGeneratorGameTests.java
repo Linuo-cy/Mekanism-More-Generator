@@ -249,4 +249,31 @@ public class FuelCellGeneratorGameTests {
 
         test.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void fuelRunControl(GameTestHelper test) {
+        var machine = place(test);
+        machine.fuelTank.setStack(new GasStack(MekChemicals.BENZENE.get(), 1_000L));
+        machine.oxygenTank.setStack(new GasStack(gas("mekanism", "oxygen"), 1_000L));
+
+        machine.itemHandler.setStackInSlot(0, new ItemStack(MekMGItems.ION_EXCHANGE_MEMBRANE.get()));
+        tick(machine, 10);
+        machine.control.click(0);
+        tick(machine, 50);
+        test.assertTrue(machine.getProgress() == 10 && machine.getFuelAmount() == 990
+                && machine.getOxygenAmount() == 980 && machine.getCurrentGenerationFe() == 0, "Fuel pause");
+        machine.control.click(0);
+        machine.control.click(1);
+        machine.load(machine.saveWithoutMetadata());
+        machine.energy.setEnergy(machine.getEnergyCapacity());
+        tick(machine, 2);
+        test.assertTrue(machine.getProgress() == 10 && machine.control.mode() == RunControl.Mode.FINISH_CYCLE,
+                "Full buffer cleared pending stop");
+        machine.energy.setEnergy(0);
+        tick(machine, 100);
+        test.assertTrue(machine.control.paused() && machine.getProgress() == 0 && machine.getFuelAmount() == 900
+                && machine.getOxygenAmount() == 800 && machine.itemHandler.getStackInSlot(0).getDamageValue() == 1,
+                "Scheduled pause failed to stop at cycle boundary");
+        test.succeed();
+    }
 }

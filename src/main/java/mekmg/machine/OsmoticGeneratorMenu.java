@@ -1,5 +1,4 @@
 package mekmg.machine;
-
 import mekmg.MekMG;
 import mekmg.network.PacketSyncMachineData;
 import mekmg.network.PacketSyncSideConfig;
@@ -8,7 +7,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -20,7 +18,7 @@ import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class OsmoticGeneratorMenu extends AbstractContainerMenu {
+public class OsmoticGeneratorMenu extends GeneratorMenu {
 
     public final OsmoticGeneratorBlockEntity blockEntity;
     private final @Nullable ServerPlayer serverPlayer;
@@ -49,6 +47,7 @@ public class OsmoticGeneratorMenu extends AbstractContainerMenu {
     public OsmoticGeneratorMenu(int id, Inventory inv, OsmoticGeneratorBlockEntity blockEntity) {
         super(MekMGMachines.OSMOTIC_GENERATOR_MENU.get(), id);
         this.blockEntity = blockEntity;
+        bindControl(blockEntity.control);
         this.serverPlayer = inv.player instanceof ServerPlayer sp ? sp : null;
 
         this.energy = blockEntity.getEnergyStored();

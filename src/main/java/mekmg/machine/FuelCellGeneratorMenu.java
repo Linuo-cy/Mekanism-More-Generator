@@ -1,5 +1,4 @@
 package mekmg.machine;
-
 import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.gas.Gas;
 import mekanism.api.chemical.gas.GasStack;
@@ -12,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -23,10 +21,9 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.registries.IForgeRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.Objects;
 
-public class FuelCellGeneratorMenu extends AbstractContainerMenu {
+public class FuelCellGeneratorMenu extends GeneratorMenu {
     static final int MEMBRANE_X = 56;
     static final int MEMBRANE_Y = 53;
 
@@ -62,6 +59,7 @@ public class FuelCellGeneratorMenu extends AbstractContainerMenu {
     public FuelCellGeneratorMenu(int id, Inventory inv, FuelCellGeneratorBlockEntity blockEntity) {
         super(MekMGMachines.FUEL_CELL_GENERATOR_MENU.get(), id);
         this.blockEntity = blockEntity;
+        bindControl(blockEntity.control);
         this.serverPlayer = inv.player instanceof ServerPlayer sp ? sp : null;
 
         this.energy = blockEntity.getEnergyStored();

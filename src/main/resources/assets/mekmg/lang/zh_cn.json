@@ -93,5 +93,15 @@
   "hydro.mekmg.obstruction": "旋转受阻，检查坐标 %s",
   "hydro.mekmg.water": "水源 %s  ·  流动 %s  ·  下落 %s",
   "hydro.mekmg.coverage": "水格覆盖 %s / %s  (%s%%)",
-  "hydro.mekmg.load": "加权负载 %s%%"
+  "hydro.mekmg.load": "加权负载 %s%%",
+  "gui.mekmg.run.enabled": "允许运行",
+  "gui.mekmg.run.paused": "已手动暂停",
+  "gui.mekmg.run.finish": "本轮结束后暂停",
+  "gui.mekmg.run.pause": "左键：立即暂停",
+  "gui.mekmg.run.resume": "左键：恢复运行",
+  "gui.mekmg.run.schedule": "右键：本轮结束后暂停",
+  "gui.mekmg.run.cancel": "右键：取消预约暂停",
+  "gui.mekmg.run.remaining": "剩余工作时间：%s 秒",
+  "hydro.mekmg.speed": "转子速度 %s%%",
+  "hydro.mekmg.paused": "已手动暂停"
 }

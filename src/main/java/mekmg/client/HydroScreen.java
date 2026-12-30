@@ -1,5 +1,6 @@
 package mekmg.client;
 
+import mekmg.machine.RunControl;
 import mekmg.machine.hydro.HydroGeneratorMenu;
 import mekmg.machine.hydro.HydroStatus;
 import net.minecraft.client.gui.GuiGraphics;
@@ -23,7 +24,7 @@ final class HydroScreen extends AbstractContainerScreen<HydroGeneratorMenu> {
     HydroScreen(HydroGeneratorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 196;
-        imageHeight = 146;
+        imageHeight = 164;
     }
 
     private void panel(GuiGraphics g, int x, int y, int width, int height) {
@@ -35,10 +36,11 @@ final class HydroScreen extends AbstractContainerScreen<HydroGeneratorMenu> {
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
         g.blitNineSlicedSized(BASE, leftPos, topPos, imageWidth, imageHeight,
                 4, 4, 256, 256, 0, 0, 256, 256);
+        RunTab.draw(g, leftPos, topPos, menu.mode(), RunTab.contains(mouseX - leftPos, mouseY - topPos));
         panel(g, 8, 16, 156, 30);
         panel(g, 32, 50, 132, 26);
         g.blit(SLOT, leftPos + 10, topPos + 54, 0, 0, 18, 18, 18, 18);
-        panel(g, 8, 81, 180, 57);
+        panel(g, 8, 81, 180, 75);
         var d = menu.data();
         if (d != null) GeneratorGauge.energy(g, leftPos + 170, topPos + 16, d.energy(), d.capacity());
     }
@@ -64,7 +66,7 @@ final class HydroScreen extends AbstractContainerScreen<HydroGeneratorMenu> {
         centered(g, title, 8, 5, 180, 0x353535);
         var d = menu.data();
         if (d == null) return;
-        centered(g, d.status().text(), 12, 21, 148, d.status() == HydroStatus.RUNNING ? WHITE : AMBER);
+        centered(g, menu.mode() == RunControl.Mode.PAUSED ? RunTab.label(menu.mode()) : d.status().text(), 12, 21, 148, d.status() == HydroStatus.RUNNING ? WHITE : AMBER);
         centered(g, Component.literal(String.format("%,d FE/t", d.generation())), 12, 33, 148, GREEN);
 
         if (d.rotorId() != 0) {
@@ -85,12 +87,24 @@ final class HydroScreen extends AbstractContainerScreen<HydroGeneratorMenu> {
         meter(g, 15, 111, 166, wet, d.cells(), WATER);
         centered(g, Component.translatable("hydro.mekmg.load", d.loadPercent()), 14, 118, 168, GREEN);
         meter(g, 15, 129, 166, d.loadPercent(), 100, GREEN);
+        centered(g, Component.translatable("hydro.mekmg.speed", menu.speedPercent()), 14, 136, 168, AMBER);
+        meter(g, 15, 147, 166, menu.speedPercent(), 100, AMBER);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return RunTab.click(menu, mouseX - leftPos, mouseY - topPos, button, false)
+                || super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         renderBackground(g);
         super.render(g, mouseX, mouseY, partial);
+        if (RunTab.contains(mouseX - leftPos, mouseY - topPos)) {
+            RunTab.tooltip(g, font, mouseX, mouseY, menu.mode(), -1);
+            return;
+        }
         var d = menu.data();
         if (d == null) return;
         if (isHovering(170, 16, 18, 60, mouseX, mouseY)) {

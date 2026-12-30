@@ -119,6 +119,7 @@ public final class HydroGeneratorGameTests {
         var cells = s.occupiedPlane().stream().filter(p -> !p.equals(g.shaftPos())).toList();
         l.setBlock(cells.get(0),Blocks.WATER.defaultBlockState(),2);
         s.rescan();
+        spinUp(s);
         g.tick(l);
         test.assertTrue(g.energy()==160, "Single source");
         l.setBlock(cells.get(1),Blocks.SEAGRASS.defaultBlockState(),2);
@@ -143,12 +144,14 @@ public final class HydroGeneratorGameTests {
         var s = g.shaft();
         fill(l,s);
         s.install(l,rotor(g.tier,RotorMaterial.REFINED_OBSIDIAN));
+        spinUp(s);
         for (int i=0;i<19;i++) g.tick(l);
         s.load(s.saveWithoutMetadata());
         g.load(g.saveWithoutMetadata());
         var stack = ItemStack.of(s.detach(l).save(new CompoundTag()));
         test.assertTrue(((RotorItem) stack.getItem()).remaining(stack)==86400, "Truncated life");
         s.install(l,stack);
+        spinUp(s);
         g.tick(l);
         test.assertTrue(((RotorItem) stack.getItem()).remaining(s.rotor())==86399 && g.energy()==32000, "19+1");
         l.destroyBlock(g.getBlockPos(),true);
@@ -194,6 +197,7 @@ public final class HydroGeneratorGameTests {
             var s=g.shaft();
             fill(l,s);
             test.assertTrue(s.install(l,rotor(g.tier,RotorMaterial.REFINED_OBSIDIAN))==HydroStatus.RUNNING,"Large install");
+            spinUp(s);
             for (int i=0;i<6;i++) g.tick(l);
             test.assertTrue(g.status==HydroStatus.FULL && g.energy()==10000000,"Large capacity "+g.status);
             var port=l.getBlockEntity(g.outputPos());
@@ -219,6 +223,7 @@ public final class HydroGeneratorGameTests {
         s.install(l, rotor(g.tier,RotorMaterial.REFINED_OBSIDIAN));
         for (var p : s.occupiedPlane()) if (!p.equals(g.shaftPos())) l.setBlock(p,Blocks.WATER.defaultBlockState(),2);
         s.rescan();
+        spinUp(s);
         g.tick(l);
         test.assertTrue(g.energy() == 1280, "Source cap");
         var tag = g.saveWithoutMetadata();
@@ -329,6 +334,7 @@ public final class HydroGeneratorGameTests {
                     if (!p.equals(g.shaftPos())) server.setBlock(p,water,18);
                 }
                 test.assertTrue(s.install(server,rotor(tier,RotorMaterial.REFINED_OBSIDIAN))==HydroStatus.RUNNING,"Farm install "+base);
+                spinUp(s);
                 machines.add(g);
             }
         }
@@ -353,5 +359,49 @@ public final class HydroGeneratorGameTests {
                     samples[19]/1000,samples[37]/1000,samples[39]/1000);
             test.succeed();
         });
+    }
+
+    // Prime only the speed, so the steady-state power and durability tests remain exact.
+    private static void spinUp(DriveShaftBlockEntity s) {
+        for (int i = 0; i < HydroMath.FULL_SPEED; i++) s.advanceSpeed(true);
+    }
+
+    @GameTest(template = "hydro")
+    public static void rotorRampAndPause(GameTestHelper test) {
+        var l = test.getLevel();
+        var g = place(test, P, HydroTier.SMALL, Direction.NORTH);
+        var s = g.shaft();
+        s.install(l, rotor(g.tier, RotorMaterial.REFINED_OBSIDIAN));
+        var cell = s.occupiedPlane().stream().filter(p -> !p.equals(g.shaftPos())).findFirst().orElseThrow();
+        l.setBlock(cell, Blocks.WATER.defaultBlockState(), 2);
+        s.rescan();
+        test.assertTrue(HydroMath.convertCarry(47500, 95000, 95000L * 1200) == 47500L * 1200,
+                "Legacy carry conversion");
+        test.assertTrue(!g.control.click(1) && s.speedPercent() == 0, "Hydro has no cycle");
+        for (int i = 1; i <= 1200; i++) {
+            g.tick(l);
+            test.assertTrue(g.energy() == 160L * i * (i + 1) / 2400, "Incorrect ramp energy at " + i);
+            if (i == 600) test.assertTrue(s.speedPercent() == 50 && g.generation() == 80, "Half speed");
+        }
+        test.assertTrue(s.speedPercent() == 100 && g.generation() == 160, "Full speed");
+        g.control.click(0);
+        var before = s.rotor().copy();
+        for (int i = 0; i < 300; i++) g.tick(l);
+        s.load(s.saveWithoutMetadata());
+        g.load(g.saveWithoutMetadata());
+        test.assertTrue(s.speedPercent() == 50 && g.control.paused(), "Reload during braking");
+        for (int i = 0; i < 300; i++) g.tick(l);
+        test.assertTrue(s.speedPercent() == 0 && g.energy() == 96080 && g.generation() == 0
+                && ItemStack.matches(before, s.rotor()), "Paused rotor generated or wore out");
+        g.control.click(0);
+        for (int i = 0; i < 600; i++) g.tick(l);
+        g.control.click(0);
+        for (int i = 0; i < 150; i++) g.tick(l);
+        g.control.click(0);
+        for (int i = 0; i < 300; i++) g.tick(l);
+        test.assertTrue(s.speedPercent() == 50 && g.generation() == 80, "Restart lost residual speed");
+        s.detach(l);
+        test.assertTrue(s.speedPercent() == 0, "Removed rotor retained speed");
+        test.succeed();
     }
 }
