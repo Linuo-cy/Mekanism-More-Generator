@@ -27,6 +27,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 
 public class FuelCellGeneratorMenu extends AbstractContainerMenu {
+    static final int MEMBRANE_X = 56;
+    static final int MEMBRANE_Y = 53;
+
 
     public final FuelCellGeneratorBlockEntity blockEntity;
     private final @Nullable ServerPlayer serverPlayer;
@@ -74,7 +77,7 @@ public class FuelCellGeneratorMenu extends AbstractContainerMenu {
         this.status = blockEntity.getStatus();
 
         // Slot 0: membrane slot (max stack 1, locked while active/paused)
-        addSlot(new SlotItemHandler(blockEntity.itemHandler, 0, 80, 53) {
+        addSlot(new SlotItemHandler(blockEntity.itemHandler, 0, MEMBRANE_X, MEMBRANE_Y) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return !isMembraneLocked() && blockEntity.isMembrane(stack) && super.mayPlace(stack);

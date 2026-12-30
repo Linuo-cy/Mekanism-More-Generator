@@ -1,13 +1,14 @@
 package mekmg.machine;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import mekanism.api.RelativeSide;
 import mekanism.api.chemical.gas.Gas;
+import mekmg.client.GeneratorGauge;
 import mekmg.MekMG;
 import mekmg.network.PacketFuelCellSideConfig;
 import net.minecraft.ChatFormatting;
@@ -15,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -33,14 +33,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
-
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGeneratorMenu> {
 
@@ -60,8 +53,6 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
     private static final ResourceLocation PROGRESS = ResourceLocation.fromNamespaceAndPath("mekanism", "gui/progress/small_right.png");
     private static final ResourceLocation GAUGE_FRAME = ResourceLocation.fromNamespaceAndPath("mekanism", "gui/gauge/normal.png");
     private static final ResourceLocation GAUGE_OVERLAY = ResourceLocation.fromNamespaceAndPath("mekanism", "gui/gauge/standard.png");
-    private static final ResourceLocation BAR_BASE = ResourceLocation.fromNamespaceAndPath("mekanism", "gui/bar/base.png");
-    private static final ResourceLocation ENERGY_FILL = ResourceLocation.fromNamespaceAndPath(MekMG.MODID, "gui/bar/energy");
 
     // External left-side ear tabs
     private static final int SIDE_TAB_X = -26;
@@ -71,24 +62,24 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
     private static final int ENERGY_TAB_Y = 137;
 
     // Main panel layout (176x166)
-    private static final int FUEL_GAUGE_X = 20;
-    private static final int OXYGEN_GAUGE_X = 42;
+    private static final int FUEL_GAUGE_X = 9;
+    private static final int OXYGEN_GAUGE_X = 31;
     private static final int ENERGY_X = 149;
     private static final int GAUGE_Y = 13;
     private static final int GAUGE_W = 18;
     private static final int GAUGE_H = 60;
 
-    private static final int MEMBRANE_SLOT_X = 79;
-    private static final int MEMBRANE_SLOT_Y = 52;
+    private static final int MEMBRANE_SLOT_X = FuelCellGeneratorMenu.MEMBRANE_X - 1;
+    private static final int MEMBRANE_SLOT_Y = FuelCellGeneratorMenu.MEMBRANE_Y - 1;
 
-    private static final int EFF_X = 68;
+    private static final int EFF_X = MEMBRANE_SLOT_X;
     private static final int EFF_Y = 18;
-    private static final int EFF_W = 73;
-    private static final int EFF_H = 14;
+    private static final int EFF_W = ENERGY_X - EFF_X - 6;
+    private static final int EFF_H = 27;
 
-    private static final int ARROW_X = 104;
+    private static final int ARROW_X = MEMBRANE_SLOT_X + 24;
     private static final int ARROW_Y = 57;
-    private static final int ARROW_W = 28;
+    private static final int ARROW_W = ENERGY_X - ARROW_X - 6;
     private static final int ARROW_H = 8;
 
     // Side configuration window geometry (156x135)
@@ -110,7 +101,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
     private static final int TYPE_TAB_STEP_Y = 28;
     private static final int[] TYPE_TAB_COLORS = {
             0xFF59C15F, // ENERGY
-            0xFFE6C83A  // GAS
+            0xFFE6C83A  // GAS/CHEMICAL
     };
     private static final ResourceLocation[] TYPE_TAB_ICONS = {
             ENERGY_ICON, GASES_ICON
@@ -215,9 +206,11 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
         int x = this.leftPos;
         int y = this.topPos;
 
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
         // Left-side ear tabs
-        renderLeftEarTab(graphics, x + SIDE_TAB_X, y + CONFIG_TAB_Y, 0xFF7A7A7A, CONFIG_ICON,
-                !configOpen && inGuiRect(mouseX, mouseY, SIDE_TAB_X + 4, CONFIG_TAB_Y + 4, 18, 18));
+        renderLeftEarTab(graphics, x + SIDE_TAB_X, y + CONFIG_TAB_Y, 0xFFFFFFFF, CONFIG_ICON,
+                !configOpen && inGuiRect(mouseX, mouseY, SIDE_TAB_X + 5, CONFIG_TAB_Y + 4, 18, 18));
         renderEnergyInfoTab(graphics, x + SIDE_TAB_X, y + ENERGY_TAB_Y, mouseX, mouseY);
 
         // Main Mekanism 9-slice panel background
@@ -241,37 +234,43 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
             graphics.blit(SLOT_NORMAL, x + 7 + col * 18, y + 141, 0, 0, 18, 18, 18, 18);
         }
 
-        // Fuel chemical tank (left) and Oxygen chemical tank (second left)
+        // Fuel and oxygen inputs share the left side.
         renderGasGauge(graphics, x + FUEL_GAUGE_X, y + GAUGE_Y,
                 menu.getFuelGas(), menu.getFuelAmount(), menu.getTankCapacity());
         renderGasGauge(graphics, x + OXYGEN_GAUGE_X, y + GAUGE_Y,
                 FuelCellGeneratorBlockEntity.getOxygenGas(), menu.getOxygenAmount(), menu.getTankCapacity());
 
         // Energy buffer (far right)
-        renderEnergyGauge(graphics, x + ENERGY_X, y + GAUGE_Y);
+        GeneratorGauge.energy(graphics, x + ENERGY_X, y + GAUGE_Y, menu.getEnergy(), menu.getEnergyCapacity());
 
         // Cycle progress arrow
         int progress = menu.getProgress();
         int cycleTicks = Math.max(1, menu.getCycleTicks());
         double progressPct = Mth.clamp((double) progress / cycleTicks, 0.0D, 1.0D);
-        graphics.blit(PROGRESS, x + ARROW_X, y + ARROW_Y, 0, 0, ARROW_W, ARROW_H, 28, 24);
-        if (progressPct > 0.0D) {
-            int progressW = (int) Math.round(progressPct * ARROW_W);
-            if (progressW > 0) {
-                graphics.blit(PROGRESS, x + ARROW_X, y + ARROW_Y, 0, 8, progressW, ARROW_H, 28, 24);
-            }
+        int arrowX = x + ARROW_X;
+        int arrowY = y + ARROW_Y;
+        drawArrow(graphics, arrowX, arrowY, 0);
+        int progressW = (int) Math.round(progressPct * ARROW_W);
+        if (progressW > 0) {
+            graphics.enableScissor(arrowX, arrowY, arrowX + progressW, arrowY + ARROW_H);
+            drawArrow(graphics, arrowX, arrowY, ARROW_H);
+            graphics.disableScissor();
         }
 
-        // Inner LCD screen: live generation rate when running, or pause reason when idle/paused
         int ex = x + EFF_X;
         int ey = y + EFF_Y;
         drawInnerScreen(graphics, ex, ey, EFF_W, EFF_H);
-        if (menu.getGenerationFe() > 0) {
-            drawCenteredScaledString(graphics, rateDisplayText(), ex + 3, ey + 3, EFF_W - 6, SCREEN_TEXT_COLOR, false);
-        } else {
-            String statusText = Component.translatable(statusLangKey(menu.getStatus())).getString();
-            drawCenteredScaledString(graphics, statusText, ex + 3, ey + 3, EFF_W - 6, SCREEN_PAUSED_COLOR, false);
-        }
+        String status = Component.translatable(statusLangKey(menu.getStatus())).getString();
+        drawCenteredScaledString(graphics, status, ex + 3, ey + 4, EFF_W - 6,
+                menu.getGenerationFe() > 0 ? SCREEN_TEXT_COLOR : SCREEN_PAUSED_COLOR, false);
+        drawCenteredScaledString(graphics, rateDisplayText(), ex + 3, ey + 15, EFF_W - 6, SCREEN_TEXT_COLOR, false);
+    }
+
+    private static void drawArrow(GuiGraphics graphics, int x, int y, int v) {
+        // Stretch only the shaft, keeping the original pixel shape of the tip.
+        int shaft = ARROW_W - ARROW_H;
+        graphics.blit(PROGRESS, x, y, shaft, ARROW_H, 0, v, 20, ARROW_H, 28, 24);
+        graphics.blit(PROGRESS, x + shaft, y, 20, v, ARROW_H, ARROW_H, 28, 24);
     }
 
     private void renderEnergyInfoTab(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
@@ -294,7 +293,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
         int relX = mouseX - this.leftPos;
         int relY = mouseY - this.topPos;
 
-        if (!configOpen && inGuiRect(mouseX, mouseY, SIDE_TAB_X + 4, CONFIG_TAB_Y + 4, 18, 18)) {
+        if (!configOpen && inGuiRect(mouseX, mouseY, SIDE_TAB_X + 5, CONFIG_TAB_Y + 4, 18, 18)) {
             graphics.renderTooltip(this.font, Component.translatable("gui.mekmg.side_config"), mouseX, mouseY);
             return;
         }
@@ -388,7 +387,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
             windowClickButton = button;
             if (button == 0) {
                 for (int i = 0; i < TYPE_TAB_ICONS.length; i++) {
-                    int tabRelX = winX + TYPE_TAB_OFFSET_X + 4;
+                    int tabRelX = winX + TYPE_TAB_OFFSET_X + 5;
                     int tabRelY = winY + TYPE_TAB_START_Y + i * TYPE_TAB_STEP_Y + 4;
                     if (inGuiRect(mouseX, mouseY, tabRelX, tabRelY, 18, 18)) {
                         if (selectedType != i) {
@@ -443,7 +442,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
             playClickSound();
             return true;
         }
-        if (button == 0 && inGuiRect(mouseX, mouseY, SIDE_TAB_X + 4, CONFIG_TAB_Y + 4, 18, 18)) {
+        if (button == 0 && inGuiRect(mouseX, mouseY, SIDE_TAB_X + 5, CONFIG_TAB_Y + 4, 18, 18)) {
             windowClickButton = button;
             if (configOpen) {
                 return true;
@@ -518,7 +517,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
 
         for (int i = 0; i < TYPE_TAB_ICONS.length; i++) {
             int tabY = y + TYPE_TAB_START_Y + i * TYPE_TAB_STEP_Y;
-            boolean hovered = inGuiRect(mouseX, mouseY, winX + TYPE_TAB_OFFSET_X + 4,
+            boolean hovered = inGuiRect(mouseX, mouseY, winX + TYPE_TAB_OFFSET_X + 5,
                     winY + TYPE_TAB_START_Y + i * TYPE_TAB_STEP_Y + 4, 18, 18);
             renderLeftEarTab(graphics, x + TYPE_TAB_OFFSET_X, tabY, TYPE_TAB_COLORS[i], TYPE_TAB_ICONS[i],
                     hovered || selectedType == i);
@@ -586,7 +585,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
             return;
         }
         for (int i = 0; i < TYPE_TAB_ICONS.length; i++) {
-            int tabRelX = winX + TYPE_TAB_OFFSET_X + 4;
+            int tabRelX = winX + TYPE_TAB_OFFSET_X + 5;
             int tabRelY = winY + TYPE_TAB_START_Y + i * TYPE_TAB_STEP_Y + 4;
             if (inGuiRect(mouseX, mouseY, tabRelX, tabRelY, 18, 18)) {
                 graphics.renderTooltip(this.font, Component.translatable(typeLangKey(i)), mouseX, mouseY);
@@ -611,43 +610,30 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
         }
     }
 
-    private void renderLeftEarTab(GuiGraphics graphics, int x, int y, int argb, ResourceLocation icon, boolean highlighted) {
-        float r = ((argb >> 16) & 0xFF) / 255.0F;
-        float g = ((argb >> 8) & 0xFF) / 255.0F;
-        float b = (argb & 0xFF) / 255.0F;
+    private void renderLeftEarTab(GuiGraphics graphics, int x, int y, int holderColor,
+                                 ResourceLocation icon, boolean hovered) {
+        float r = ((holderColor >> 16) & 0xFF) / 255.0F;
+        float g = ((holderColor >> 8) & 0xFF) / 255.0F;
+        float b = (holderColor & 0xFF) / 255.0F;
         graphics.setColor(r, g, b, 1.0F);
-        graphics.blit(HOLDER_LEFT, x, y, 0, 0, SIDE_TAB_W, SIDE_TAB_H, SIDE_TAB_W, SIDE_TAB_H);
+        graphics.blitNineSlicedSized(HOLDER_LEFT, x, y, SIDE_TAB_W, SIDE_TAB_H, 4, 4, 26, 9, 0, 0, 26, 9);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        graphics.blit(icon, x + 4, y + 4, 0, 0, 18, 18, 18, 18);
-        if (highlighted) {
-            graphics.fill(x + 2, y + 2, x + SIDE_TAB_W - 1, y + SIDE_TAB_H - 2, 0x26FFFFFF);
-        }
+
+        int btnX = x + 5;
+        int btnY = y + 4;
+        drawMekButton(graphics, btnX, btnY, 18, 18, hovered);
+        graphics.blit(icon, btnX, btnY, 0, 0, 18, 18, 18, 18);
     }
 
     private static void drawInnerScreen(GuiGraphics graphics, int x, int y, int w, int h) {
-        drawNineSliced(graphics, INNER_SCREEN, x, y, w, h, 2, 32, 32);
+        graphics.blitNineSlicedSized(INNER_SCREEN, x, y, w, h, 32, 32, 256, 256, 0, 0, 256, 256);
     }
 
     private static void drawMekButton(GuiGraphics graphics, int x, int y, int w, int h, boolean hovered) {
-        int srcY = hovered ? 40 : 20;
-        int s = 2;
-        int innerW = w - 2 * s;
-        int innerH = h - 2 * s;
-        graphics.blit(MEK_BUTTON, x, y, 0, srcY, s, s, 200, 60);
-        graphics.blit(MEK_BUTTON, x + w - s, y, 200 - s, srcY, s, s, 200, 60);
-        graphics.blit(MEK_BUTTON, x, y + h - s, 0, srcY + 20 - s, s, s, 200, 60);
-        graphics.blit(MEK_BUTTON, x + w - s, y + h - s, 200 - s, srcY + 20 - s, s, s, 200, 60);
-        if (innerW > 0) {
-            graphics.blit(MEK_BUTTON, x + s, y, innerW, s, s, srcY, 200 - 2 * s, s, 200, 60);
-            graphics.blit(MEK_BUTTON, x + s, y + h - s, innerW, s, s, srcY + 20 - s, 200 - 2 * s, s, 200, 60);
-        }
-        if (innerH > 0) {
-            graphics.blit(MEK_BUTTON, x, y + s, s, innerH, 0, srcY + s, s, 20 - 2 * s, 200, 60);
-            graphics.blit(MEK_BUTTON, x + w - s, y + s, s, innerH, 200 - s, srcY + s, s, 20 - 2 * s, 200, 60);
-        }
-        if (innerW > 0 && innerH > 0) {
-            graphics.blit(MEK_BUTTON, x + s, y + s, innerW, innerH, s, srcY + s, 200 - 2 * s, 20 - 2 * s, 200, 60);
-        }
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        graphics.blitNineSlicedSized(MEK_BUTTON, x, y, w, h, 20, 4, 200, 20, 0, hovered ? 40 : 20, 200, 60);
+        RenderSystem.disableBlend();
     }
 
     private static void applyModeButtonTint(GuiGraphics graphics, FuelCellGeneratorBlockEntity.SideMode mode) {
@@ -719,7 +705,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
     }
 
     private void renderGasGauge(GuiGraphics graphics, int x, int y, @Nullable Gas gas, long amount, long capacity) {
-        drawNineSliced(graphics, GAUGE_FRAME, x, y, GAUGE_W, GAUGE_H, 2, 5, 5);
+        graphics.blitNineSlicedSized(GAUGE_FRAME, x, y, GAUGE_W, GAUGE_H, 2, 2, 5, 5, 0, 0, 5, 5);
 
         int innerW = GAUGE_W - 2;
         int innerH = GAUGE_H - 2;
@@ -732,98 +718,11 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
                 float r = ((tint >> 16) & 0xFF) / 255.0F;
                 float g = ((tint >> 8) & 0xFF) / 255.0F;
                 float b = (tint & 0xFF) / 255.0F;
-                drawTiledSpriteUp(graphics, x + 1, y + 1 + innerH, innerW, fillH, sprite, r, g, b, 1.0F);
+                GeneratorGauge.drawTiledSpriteUp(graphics, x + 1, y + 1 + innerH, innerW, fillH, sprite, r, g, b, 1.0F);
             }
         }
 
         graphics.blit(GAUGE_OVERLAY, x + 1, y + 1, 0, 0, innerW, innerH, 16, 58);
-    }
-
-    private void renderEnergyGauge(GuiGraphics graphics, int x, int y) {
-        drawNineSliced(graphics, BAR_BASE, x, y, GAUGE_W, GAUGE_H, 2, 5, 5);
-
-        int innerW = GAUGE_W - 2;
-        int innerH = GAUGE_H - 2;
-        graphics.fill(x + 1, y + 1, x + 1 + innerW, y + 1 + innerH, 0xFF000000);
-
-        int energy = menu.getEnergy();
-        int energyCapacity = menu.getEnergyCapacity();
-        int fillH = energyCapacity > 0 ? Mth.clamp((int) ((long) energy * innerH / energyCapacity), 0, innerH) : 0;
-        if (fillH > 0) {
-            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                    .apply(ENERGY_FILL);
-            if (sprite != null) {
-                drawTiledSpriteUp(graphics, x + 1, y + 1 + innerH, innerW, fillH, sprite, 1.0F, 1.0F, 1.0F, 1.0F);
-            }
-        }
-
-        graphics.blit(GAUGE_OVERLAY, x + 1, y + 1, 0, 0, innerW, innerH, 16, 58);
-    }
-
-    private static void drawNineSliced(GuiGraphics graphics, ResourceLocation tex,
-                                       int x, int y, int w, int h, int s, int texW, int texH) {
-        int innerW = w - 2 * s;
-        int innerH = h - 2 * s;
-        int srcInnerW = texW - 2 * s;
-        int srcInnerH = texH - 2 * s;
-
-        graphics.blit(tex, x, y, 0, 0, s, s, texW, texH);
-        graphics.blit(tex, x + w - s, y, texW - s, 0, s, s, texW, texH);
-        graphics.blit(tex, x, y + h - s, 0, texH - s, s, s, texW, texH);
-        graphics.blit(tex, x + w - s, y + h - s, texW - s, texH - s, s, s, texW, texH);
-
-        if (innerW > 0 && srcInnerW > 0) {
-            graphics.blit(tex, x + s, y, innerW, s, s, 0, srcInnerW, s, texW, texH);
-            graphics.blit(tex, x + s, y + h - s, innerW, s, s, texH - s, srcInnerW, s, texW, texH);
-        }
-        if (innerH > 0 && srcInnerH > 0) {
-            graphics.blit(tex, x, y + s, s, innerH, 0, s, s, srcInnerH, texW, texH);
-            graphics.blit(tex, x + w - s, y + s, s, innerH, texW - s, s, s, srcInnerH, texW, texH);
-        }
-        if (innerW > 0 && innerH > 0 && srcInnerW > 0 && srcInnerH > 0) {
-            graphics.blit(tex, x + s, y + s, innerW, innerH, s, s, srcInnerW, srcInnerH, texW, texH);
-        }
-    }
-
-    private static void drawTiledSpriteUp(GuiGraphics graphics, int x, int bottomY, int width, int fillHeight,
-                                          TextureAtlasSprite sprite, float r, float g, float b, float a) {
-        if (width <= 0 || fillHeight <= 0) {
-            return;
-        }
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, sprite.atlasLocation());
-        RenderSystem.setShaderColor(r, g, b, a);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-
-        float u0 = sprite.getU0();
-        float u1 = sprite.getU1();
-        float v0 = sprite.getV0();
-        float v1 = sprite.getV1();
-
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        Matrix4f matrix = graphics.pose().last().pose();
-
-        int remaining = fillHeight;
-        int currentBottom = bottomY;
-        while (remaining > 0) {
-            int drawH = Math.min(16, remaining);
-            int drawTop = currentBottom - drawH;
-            float vTop = v1 - (v1 - v0) * (drawH / 16.0F);
-
-            buffer.vertex(matrix, x, currentBottom, 0.0F).uv(u0, v1).endVertex();
-            buffer.vertex(matrix, x + width, currentBottom, 0.0F).uv(u1, v1).endVertex();
-            buffer.vertex(matrix, x + width, drawTop, 0.0F).uv(u1, vTop).endVertex();
-            buffer.vertex(matrix, x, drawTop, 0.0F).uv(u0, vTop).endVertex();
-
-            currentBottom -= drawH;
-            remaining -= drawH;
-        }
-
-        BufferUploader.drawWithShader(buffer.end());
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void drawCenteredScaledString(GuiGraphics graphics, String text, int x, int y,
@@ -852,7 +751,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
     }
 
     private void renderGasTankTooltip(GuiGraphics graphics, Component tankLabel, Component gasName,
-                                      long amount, long capacity, int mouseX, int mouseY) {
+                                           long amount, long capacity, int mouseX, int mouseY) {
         List<Component> lines = new ArrayList<>();
         if (amount > 0) {
             lines.add(gasName);
