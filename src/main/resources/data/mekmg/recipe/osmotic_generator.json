@@ -1,0 +1,26 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "pattern":  [
+                    " A ",
+                    "BCB",
+                    " D "
+                ],
+    "key":  {
+                "A":  {
+                          "item":  "mekanism:alloy_infused"
+                      },
+                "B":  {
+                          "item":  "mekanism:ingot_osmium"
+                      },
+                "C":  {
+                          "item":  "mekanism:electrolytic_core"
+                      },
+                "D":  {
+                          "item":  "mekanism:steel_casing"
+                      }
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "mekmg:osmotic_generator"
+               }
+}

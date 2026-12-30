@@ -1,0 +1,31 @@
+{
+    "type":  "minecraft:block",
+    "pools":  [
+                  {
+                      "rolls":  1,
+                      "entries":  [
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "mekmg:large_osmotic_generator",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:copy_components",
+                                                                "source":  "block_entity",
+                                                                "include":  [
+                                                                                "mekmg:machine_items",
+                                                                                "mekmg:stored_energy",
+                                                                                "mekmg:brine_tank",
+                                                                                "mekmg:water_tank"
+                                                                            ]
+                                                            }
+                                                        ]
+                                      }
+                                  ],
+                      "conditions":  [
+                                         {
+                                             "condition":  "minecraft:survives_explosion"
+                                         }
+                                     ]
+                  }
+              ]
+}

@@ -1,0 +1,32 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "mekmg:gui/bar/energy"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mekmg:fluid/liquid_benzene_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mekmg:fluid/liquid_benzene_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mekmg:fluid/liquid_styrene_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mekmg:fluid/liquid_styrene_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mekmg:fluid/liquid_polystyrene_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "mekmg:fluid/liquid_polystyrene_flow"
+    }
+  ]
+}

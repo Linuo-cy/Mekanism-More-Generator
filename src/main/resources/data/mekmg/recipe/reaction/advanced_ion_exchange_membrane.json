@@ -1,0 +1,20 @@
+{
+    "type":  "mekanism:reaction",
+    "duration":  100,
+    "item_input":  {
+                       "count":  1,
+                       "item":  "mekmg:ion_exchange_membrane"
+                   },
+    "fluid_input":  {
+                        "amount":  100,
+                        "fluid":  "mekmg:liquid_polystyrene"
+                    },
+    "chemical_input":  {
+                           "amount":  100,
+                           "chemical":  "mekmg:chlorosulfuric_acid"
+                       },
+    "item_output":  {
+                        "count":  1,
+                        "id":  "mekmg:advanced_ion_exchange_membrane"
+                    }
+}

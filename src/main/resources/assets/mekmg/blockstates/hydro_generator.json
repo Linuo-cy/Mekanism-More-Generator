@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mekmg:block/hydro_generator",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "mekmg:block/hydro_generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mekmg:block/hydro_generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mekmg:block/hydro_generator",
+      "y": 270
+    }
+  }
+}

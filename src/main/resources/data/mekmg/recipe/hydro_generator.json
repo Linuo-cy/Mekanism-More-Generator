@@ -1,0 +1,26 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "pattern":  [
+                    "ICI",
+                    "CFC",
+                    "IOI"
+                ],
+    "key":  {
+                "C":  {
+                          "tag":  "c:ingots/copper"
+                      },
+                "F":  {
+                          "item":  "minecraft:furnace"
+                      },
+                "I":  {
+                          "tag":  "c:ingots/iron"
+                      },
+                "O":  {
+                          "tag":  "c:ingots/osmium"
+                      }
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "mekmg:hydro_generator"
+               }
+}

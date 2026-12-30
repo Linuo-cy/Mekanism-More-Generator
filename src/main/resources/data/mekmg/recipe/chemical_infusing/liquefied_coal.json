@@ -1,0 +1,15 @@
+{
+    "type":  "mekanism:chemical_infusing",
+    "left_input":  {
+                       "amount":  2,
+                       "chemical":  "mekanism:hydrogen"
+                   },
+    "right_input":  {
+                        "amount":  2,
+                        "chemical":  "mekmg:coal_slurry"
+                    },
+    "output":  {
+                   "amount":  3,
+                   "id":  "mekmg:liquefied_coal"
+               }
+}

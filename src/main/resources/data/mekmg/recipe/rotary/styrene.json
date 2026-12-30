@@ -1,0 +1,19 @@
+{
+    "type":  "mekanism:rotary",
+    "fluid_input":  {
+                        "amount":  1,
+                        "fluid":  "mekmg:liquid_styrene"
+                    },
+    "fluid_output":  {
+                         "amount":  1,
+                         "id":  "mekmg:liquid_styrene"
+                     },
+    "chemical_input":  {
+                           "amount":  1,
+                           "chemical":  "mekmg:styrene"
+                       },
+    "chemical_output":  {
+                            "amount":  1,
+                            "id":  "mekmg:styrene"
+                        }
+}

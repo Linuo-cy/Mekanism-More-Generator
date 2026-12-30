@@ -1,0 +1,16 @@
+{
+    "type":  "mekanism:dissolution",
+    "item_input":  {
+                       "count":  5,
+                       "item":  "mekanism:dust_coal"
+                   },
+    "chemical_input":  {
+                           "amount":  10,
+                           "chemical":  "mekanism:hydrogen"
+                       },
+    "output":  {
+                   "amount":  100,
+                   "id":  "mekmg:coal_slurry"
+               },
+    "per_tick_usage":  true
+}

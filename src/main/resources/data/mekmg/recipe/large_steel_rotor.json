@@ -1,0 +1,20 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "pattern":  [
+                    "BBB",
+                    "BRB",
+                    "BBB"
+                ],
+    "key":  {
+                "B":  {
+                          "tag":  "c:storage_blocks/steel"
+                      },
+                "R":  {
+                          "item":  "mekmg:ingot_reinforced_steel"
+                      }
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "mekmg:large_steel_rotor"
+               }
+}

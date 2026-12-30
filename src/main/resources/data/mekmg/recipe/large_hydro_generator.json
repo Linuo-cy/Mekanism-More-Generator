@@ -1,0 +1,29 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "pattern":  [
+                    "KHK",
+                    "HEH",
+                    "TQT"
+                ],
+    "key":  {
+                "E":  {
+                          "item":  "mekanism:elite_energy_cube"
+                      },
+                "H":  {
+                          "item":  "mekmg:hydro_generator"
+                      },
+                "K":  {
+                          "item":  "mekmg:block_reinforced_steel"
+                      },
+                "Q":  {
+                          "item":  "mekanism:elite_control_circuit"
+                      },
+                "T":  {
+                          "item":  "mekanism:alloy_reinforced"
+                      }
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "mekmg:large_hydro_generator"
+               }
+}

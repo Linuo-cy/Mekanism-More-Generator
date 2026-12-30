@@ -1,0 +1,110 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "mekanism:block/steel_casing",
+    "ports": "mekanism:block/models/ports",
+    "led": "mekanism:block/models/ports_led"
+  },
+  "elements": [
+    {
+      "name": "port",
+      "from": [
+        15,
+        4,
+        4
+      ],
+      "to": [
+        16,
+        12,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            9,
+            8
+          ],
+          "texture": "#ports"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#ports",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            9,
+            8
+          ],
+          "texture": "#ports"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#ports"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            9,
+            8
+          ],
+          "texture": "#ports"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            9,
+            8
+          ],
+          "texture": "#ports"
+        }
+      }
+    },
+    {
+      "name": "port_led",
+      "from": [
+        16,
+        4,
+        4
+      ],
+      "to": [
+        16,
+        12,
+        12
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#led",
+          "cullface": "east"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    }
+  ]
+}

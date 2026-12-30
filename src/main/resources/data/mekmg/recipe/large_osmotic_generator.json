@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "BCB",
+    "DED"
+  ],
+  "key": {
+    "A": {
+      "item": "mekmg:osmotic_generator"
+    },
+    "B": {
+      "item": "mekanism:alloy_atomic"
+    },
+    "C": {
+      "item": "mekanism:electrolytic_core"
+    },
+    "D": {
+      "item": "mekanism:ultimate_fluid_tank"
+    },
+    "E": {
+      "item": "mekanism:ultimate_control_circuit"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "mekmg:large_osmotic_generator"
+  }
+}
