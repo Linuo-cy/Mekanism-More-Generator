@@ -74,6 +74,7 @@
   "hydro.mekmg.structure": "机身结构不完整",
   "hydro.mekmg.no_shaft": "请在正面轴承安装传动杆",
   "hydro.mekmg.no_rotor": "请在传动杆上安装转子",
+  "hydro.mekmg.empty_rotor": "转子未安装",
   "hydro.mekmg.waiting": "等待区块加载",
   "hydro.mekmg.conflict": "与其他转子的空间重叠",
   "hydro.mekmg.blocked": "转子旋转受阻",

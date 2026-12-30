@@ -1,0 +1,8 @@
+{
+  "values": {
+    "mekmg:benzene": { "burn_time": 40, "energy": 850 },
+    "mekmg:ethylbenzene": { "burn_time": 45, "energy": 870 },
+    "mekmg:styrene": { "burn_time": 50, "energy": 700 },
+    "mekmg:liquefied_coal": { "burn_time": 80, "energy": 2175 }
+  }
+}

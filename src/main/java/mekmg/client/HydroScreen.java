@@ -14,47 +14,88 @@ final class HydroScreen extends AbstractContainerScreen<HydroGeneratorMenu> {
     private static final ResourceLocation BASE = ResourceLocation.fromNamespaceAndPath("mekanism", "gui/base.png");
     private static final ResourceLocation LCD = ResourceLocation.fromNamespaceAndPath("mekanism", "gui/inner_screen.png");
 
+    private static final ResourceLocation SLOT = ResourceLocation.fromNamespaceAndPath("mekanism", "gui/slot/normal.png");
+    private static final int GREEN = 0x3CFE9A;
+    private static final int WATER = 0x70D8FF;
+    private static final int WHITE = 0xE8F2EF;
+    private static final int AMBER = 0xFFCB75;
+
     HydroScreen(HydroGeneratorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 216;
-        imageHeight = 158;
+        imageWidth = 196;
+        imageHeight = 146;
+    }
+
+    private void panel(GuiGraphics g, int x, int y, int width, int height) {
+        GuiNineSlice.blitNineSlicedSized(g, LCD, leftPos + x, topPos + y, width, height,
+                32, 32, 256, 256, 0, 0, 256, 256);
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        GuiNineSlice.blitNineSlicedSized(g, BASE, leftPos, topPos, imageWidth, imageHeight, 4, 4, 256, 256, 0, 0, 256, 256);
-        GuiNineSlice.blitNineSlicedSized(g, LCD, leftPos + 7, topPos + 20, imageWidth - 14, 130, 32, 32, 256, 256, 0, 0, 256, 256);
+        GuiNineSlice.blitNineSlicedSized(g, BASE, leftPos, topPos, imageWidth, imageHeight,
+                4, 4, 256, 256, 0, 0, 256, 256);
+        panel(g, 8, 16, 156, 30);
+        panel(g, 32, 50, 132, 26);
+        g.blit(SLOT, leftPos + 10, topPos + 54, 0, 0, 18, 18, 18, 18);
+        panel(g, 8, 81, 180, 57);
+        var d = menu.data();
+        if (d != null) GeneratorGauge.energy(g, leftPos + 170, topPos + 16, d.energy(), d.capacity());
     }
 
-    private void line(GuiGraphics g, int x, int y, Component text, int color) {
-        float scale = Math.min(1, (imageWidth - x - 14F) / Math.max(1, font.width(text)));
+    private void centered(GuiGraphics g, Component text, int x, int y, int width, int color) {
+        int length = font.width(text);
+        float scale = Math.min(1F, (float) width / Math.max(1, length));
         g.pose().pushPose();
-        g.pose().translate(x, y, 0);
+        g.pose().translate(x + (width - length * scale) / 2, y + 4 * (1 - scale), 0);
         g.pose().scale(scale, scale, 1);
         g.drawString(font, text, 0, 0, color, false);
         g.pose().popPose();
     }
 
+    private static void meter(GuiGraphics g, int x, int y, int width, int value, int max, int color) {
+        int filled = Math.clamp((long) width * value / Math.max(1, max), 0, width);
+        g.fill(x, y, x + width, y + 3, 0xFF405052);
+        if (filled > 0) g.fill(x, y, x + filled, y + 3, 0xFF000000 | color);
+    }
+
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        line(g, 10, 7, title, 0x353535);
+        centered(g, title, 8, 5, 180, 0x353535);
         var d = menu.data();
         if (d == null) return;
-        int green = 0x55ffc4, white = 0xe8f2ef;
-        line(g, 15, 28, d.status().text(), d.status() == HydroStatus.RUNNING ? green : 0xffcb75);
-        line(g, 15, 42, Component.literal(d.generation() + " FE/t"), green);
-        line(g, 15, 55, Component.literal(d.energy() + " / " + d.capacity() + " FE"), white);
-        g.fill(15, 67, 201, 72, 0xff1b3233);
-        g.fill(15, 67, 15 + (int) Math.min(186, 186L * d.energy() / d.capacity()), 72, 0xff43de9f);
+        centered(g, d.status().text(), 12, 21, 148, d.status() == HydroStatus.RUNNING ? WHITE : AMBER);
+        centered(g, Component.literal(String.format("%,d FE/t", d.generation())), 12, 33, 148, GREEN);
+
         if (d.rotorId() != 0) {
             ItemStack rotor = new ItemStack(Item.byId(d.rotorId()));
-            g.renderItem(rotor, 15, 81);
-            line(g, 38, 78, rotor.getHoverName(), white);
-            line(g, 38, 91, Component.translatable("hydro.mekmg.life", d.efficiency(), d.remaining(), d.life()), green);
-        } else line(g, 15, 85, Component.translatable("hydro.mekmg.rotor_hint"), white);
-        line(g, 15, 108, Component.translatable("hydro.mekmg.water", d.sources(), d.flows(), d.falls()), white);
-        int total = d.sources() + d.flows() + d.falls();
-        line(g, 15, 121, Component.translatable("hydro.mekmg.coverage", total, d.cells(), Math.round(100F * total / d.cells())), white);
-        line(g, 15, 134, Component.translatable("hydro.mekmg.load", d.loadPercent()), green);
+            g.renderItem(rotor, 11, 55);
+            centered(g, rotor.getHoverName(), 36, 53, 124, WHITE);
+            centered(g, Component.translatable("hydro.mekmg.life", d.efficiency(), d.remaining(), d.life()),
+                    36, 63, 124, GREEN);
+            meter(g, 36, 72, 124, d.remaining(), d.life(), GREEN);
+        } else {
+            centered(g, Component.translatable("hydro.mekmg.empty_rotor"), 36, 59, 124, WHITE);
+        }
+
+        int wet = d.sources() + d.flows() + d.falls();
+        int percent = Math.round(100F * wet / Math.max(1, d.cells()));
+        centered(g, Component.translatable("hydro.mekmg.water", d.sources(), d.flows(), d.falls()), 14, 87, 168, WHITE);
+        centered(g, Component.translatable("hydro.mekmg.coverage", wet, d.cells(), percent), 14, 100, 168, WATER);
+        meter(g, 15, 111, 166, wet, d.cells(), WATER);
+        centered(g, Component.translatable("hydro.mekmg.load", d.loadPercent()), 14, 118, 168, GREEN);
+        meter(g, 15, 129, 166, d.loadPercent(), 100, GREEN);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        super.render(g, mouseX, mouseY, partial);
+        var d = menu.data();
+        if (d == null) return;
+        if (isHovering(170, 16, 18, 60, mouseX, mouseY)) {
+            g.renderTooltip(font, Component.literal(String.format("%,d / %,d FE", d.energy(), d.capacity())), mouseX, mouseY);
+        } else if (isHovering(10, 54, 18, 18, mouseX, mouseY)) {
+            g.renderTooltip(font, font.split(Component.translatable("hydro.mekmg.rotor_hint"), 160), mouseX, mouseY);
+        }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "mekanism:hydrogen",
+    "mekanism:ethene",
+    "mekmg:benzene",
+    "mekmg:ethylbenzene",
+    "mekmg:styrene",
+    "mekmg:liquefied_coal"
+  ]
+}

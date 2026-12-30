@@ -74,6 +74,7 @@
   "hydro.mekmg.structure": "Incomplete structure",
   "hydro.mekmg.no_shaft": "Fit a shaft to the front bearing",
   "hydro.mekmg.no_rotor": "Fit a rotor to the shaft",
+  "hydro.mekmg.empty_rotor": "No rotor installed",
   "hydro.mekmg.waiting": "Waiting for chunks",
   "hydro.mekmg.conflict": "Overlapping rotor planes",
   "hydro.mekmg.blocked": "Rotor obstructed",
