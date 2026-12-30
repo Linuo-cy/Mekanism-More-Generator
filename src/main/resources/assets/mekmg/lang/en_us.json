@@ -93,5 +93,15 @@
   "hydro.mekmg.obstruction": "Obstruction at %s",
   "hydro.mekmg.water": "Source %s  ·  Flow %s  ·  Fall %s",
   "hydro.mekmg.coverage": "Wet cells %s / %s  (%s%%)",
-  "hydro.mekmg.load": "Weighted load %s%%"
+  "hydro.mekmg.load": "Weighted load %s%%",
+  "gui.mekmg.run.enabled": "Enabled",
+  "gui.mekmg.run.paused": "Paused",
+  "gui.mekmg.run.finish": "Pause after cycle",
+  "gui.mekmg.run.pause": "Left-click: Pause now",
+  "gui.mekmg.run.resume": "Left-click: Resume",
+  "gui.mekmg.run.schedule": "Right-click: Pause after cycle",
+  "gui.mekmg.run.cancel": "Right-click: Cancel scheduled pause",
+  "gui.mekmg.run.remaining": "Work remaining: %s s",
+  "hydro.mekmg.speed": "Rotor speed %s%%",
+  "hydro.mekmg.paused": "Paused"
 }

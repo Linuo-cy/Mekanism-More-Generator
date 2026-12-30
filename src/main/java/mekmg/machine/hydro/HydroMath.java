@@ -6,6 +6,17 @@ import java.math.BigInteger;
 public final class HydroMath {
     private HydroMath() {}
 
+    public static final int FULL_SPEED = 60 * 20;
+    public static final int BRAKE = FULL_SPEED / (30 * 20);
+
+    public static long convertCarry(long carry, long previous, long scale) {
+        if (previous <= 0 || carry <= 0 || carry >= previous) return 0;
+        if (previous == scale) return carry;
+        // Legacy rotors and changed configurations can have a different FE denominator.
+        return BigInteger.valueOf(carry).multiply(BigInteger.valueOf(scale))
+                .divide(BigInteger.valueOf(previous)).longValueExact();
+    }
+
     public record Water(int sources, int flows, int falls) {
         public static final Water DRY = new Water(0, 0, 0);
         public int total() { return sources + flows + falls; }
@@ -26,20 +37,30 @@ public final class HydroMath {
 
     public static Step step(int power, int efficiency, int best, int weight, int threshold,
                             int space, int remaining, long carry, long wear) {
-        // Config bounds: P*E <= 107374182300; threshold <= 240000; denominator <= 24000000.
+        return step(power, efficiency, best, weight, threshold, space, remaining, carry, wear, FULL_SPEED);
+    }
+
+    public static Step step(int power, int efficiency, int best, int weight, int threshold,
+                            int space, int remaining, long carry, long wear, int speed) {
         long rate = (long) power * efficiency;
         long point = rate * 20;
-        long denominator = (long) threshold * best;
+        long base = (long) threshold * best;
+        long denominator = base * FULL_SPEED;
         long request = rate * Math.min(weight, threshold);
-        if (space <= 0 || request == 0 || remaining <= 0) return new Step(0, 0, carry, wear, 0);
-        long raw = request + carry;
-        int accepted = (int) Math.min(space, raw / denominator);
+        if (space <= 0 || request == 0 || remaining <= 0 || speed <= 0) return new Step(0, 0, carry, wear, 0);
+        // Split before multiplying by speed. The full numerator can exceed Long.MAX_VALUE.
+        speed = Math.min(speed, FULL_SPEED);
+        long scaled = request / base * speed;
+        long whole = scaled / FULL_SPEED;
+        long fraction = scaled % FULL_SPEED * base + request % base * speed;
+        long raw = fraction + carry;
+        int accepted = (int) Math.min(space, whole + raw / denominator);
         // Even at minimum efficiency, at most five points can be spent by a rounded-up tick.
         long budget = point * Math.min(remaining, 6) - wear;
         boolean last = remaining <= 6 && (long) accepted >= budget / best;
         if (last) accepted = (int) (budget / best);
         long spent = wear + (long) accepted * best;
-        int display = (int) Math.min(space, (request + denominator / 2) / denominator);
+        int display = (int) Math.min(space, whole + (fraction + denominator / 2) / denominator);
         return new Step(accepted, last ? accepted : display, last ? 0 : raw % denominator,
                 last ? 0 : spent % point, last ? remaining : (int) (spent / point));
     }

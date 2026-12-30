@@ -31,6 +31,8 @@ public final class DriveShaftBlockEntity extends BlockEntity {
     private boolean dirty = true;
     HydroMath.Water water = HydroMath.Water.DRY;
     private int visual = -1, speed;
+    // Exact server-side speed in 1/1200 increments. Only whole percentages go to clients.
+    private int spin;
     public float angle, previousAngle, velocity;
 
     public DriveShaftBlockEntity(BlockPos pos, BlockState state) {
@@ -45,6 +47,17 @@ public final class DriveShaftBlockEntity extends BlockEntity {
     HydroIndex.Owner owner() { return new HydroIndex.Owner(worldPosition, link); }
     public int visual() { return visual; }
     public int speed() { return speed; }
+
+    public int speedPercent() { return spin * 100 / HydroMath.FULL_SPEED; }
+
+    int advanceSpeed(boolean running) {
+        int next = running ? Math.min(HydroMath.FULL_SPEED, spin + 1) : Math.max(0, spin - HydroMath.BRAKE);
+        if (spin != next) {
+            spin = next;
+            level.blockEntityChanged(worldPosition);
+        }
+        return spin;
+    }
     void rescan() { dirty = true; }
 
     public List<BlockPos> occupiedPlane() {
@@ -148,6 +161,7 @@ public final class DriveShaftBlockEntity extends BlockEntity {
     ItemStack detach(ServerLevel server) {
         ItemStack result = rotor;
         rotor = ItemStack.EMPTY;
+        spin = 0;
         if (link != null) HydroIndex.get(server).release(owner(), occupiedPlane());
         water = HydroMath.Water.DRY;
         setChanged();
@@ -233,6 +247,7 @@ public final class DriveShaftBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (link != null) tag.putUUID("Link", link);
+        tag.putInt("RotorSpeed", spin);
         if (installed()) tag.put("Rotor", rotor.save(registries));
     }
 
@@ -241,6 +256,7 @@ public final class DriveShaftBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         link = tag.hasUUID("Link") ? tag.getUUID("Link") : null;
         rotor = tag.contains("Rotor") ? ItemStack.parseOptional(registries, tag.getCompound("Rotor")) : ItemStack.EMPTY;
+        spin = installed() ? Math.max(0, Math.min(HydroMath.FULL_SPEED, tag.getInt("RotorSpeed"))) : 0;
         dirty = true;
     }
 }

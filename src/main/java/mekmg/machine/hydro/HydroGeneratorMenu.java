@@ -1,21 +1,25 @@
 package mekmg.machine.hydro;
 
 import mekmg.item.RotorItem;
+import mekmg.machine.GeneratorMenu;
 import mekmg.network.PacketHydro;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public final class HydroGeneratorMenu extends AbstractContainerMenu {
+public final class HydroGeneratorMenu extends GeneratorMenu {
     private final HydroGeneratorBlockEntity generator;
     private final Player viewer;
     private PacketHydro data;
+    private final DataSlot speed;
+
+    public int speedPercent() { return speed.get(); }
 
     public HydroGeneratorMenu(int id, Inventory inventory, FriendlyByteBuf data) {
         this(id, inventory, data.readBlockPos());
@@ -26,6 +30,11 @@ public final class HydroGeneratorMenu extends AbstractContainerMenu {
         viewer = inventory.player;
         var level = viewer.level();
         generator = level.isLoaded(pos) && level.getBlockEntity(pos) instanceof HydroGeneratorBlockEntity be ? be : null;
+        bindControl(generator == null ? null : generator.control);
+        speed = syncValue(() -> {
+            var shaft = generator == null ? null : generator.shaft();
+            return shaft == null ? 0 : shaft.speedPercent();
+        });
     }
 
     public PacketHydro data() { return data; }

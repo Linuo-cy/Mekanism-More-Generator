@@ -1,5 +1,6 @@
 package mekmg.machine;
 
+import mekmg.client.RunTab;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -215,6 +216,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
         // Left-side ear tabs
         renderLeftEarTab(graphics, x + SIDE_TAB_X, y + CONFIG_TAB_Y, 0xFFFFFFFF, CONFIG_ICON,
                 !configOpen && inGuiRect(mouseX, mouseY, SIDE_TAB_X + 5, CONFIG_TAB_Y + 4, 18, 18));
+        RunTab.draw(graphics, x, y, menu.mode(), !configOpen && RunTab.contains(mouseX - x, mouseY - y));
         renderEnergyInfoTab(graphics, x + SIDE_TAB_X, y + ENERGY_TAB_Y, mouseX, mouseY);
 
         // Main Mekanism 9-slice panel background
@@ -257,16 +259,19 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
         int progressW = (int) Math.round(progressPct * ARROW_W);
         if (progressW > 0) {
             graphics.enableScissor(arrowX, arrowY, arrowX + progressW, arrowY + ARROW_H);
+            if (menu.mode() == RunControl.Mode.FINISH_CYCLE) graphics.setColor(1F, 0.8F, 0.3F, 1F);
             drawArrow(graphics, arrowX, arrowY, ARROW_H);
+            graphics.setColor(1F, 1F, 1F, 1F);
             graphics.disableScissor();
         }
 
         int ex = x + EFF_X;
         int ey = y + EFF_Y;
         drawInnerScreen(graphics, ex, ey, EFF_W, EFF_H);
-        String status = Component.translatable(statusLangKey(menu.getStatus())).getString();
+        String status = menu.mode() == RunControl.Mode.FINISH_CYCLE ? RunTab.label(menu.mode()).getString()
+                : Component.translatable(statusLangKey(menu.getStatus())).getString();
         drawCenteredScaledString(graphics, status, ex + 3, ey + 4, EFF_W - 6,
-                menu.getGenerationFe() > 0 ? SCREEN_TEXT_COLOR : SCREEN_PAUSED_COLOR, false);
+                menu.mode() == RunControl.Mode.ENABLED && menu.getGenerationFe() > 0 ? SCREEN_TEXT_COLOR : SCREEN_PAUSED_COLOR, false);
         drawCenteredScaledString(graphics, rateDisplayText(), ex + 3, ey + 15, EFF_W - 6, SCREEN_TEXT_COLOR, false);
     }
 
@@ -294,6 +299,10 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
 
     @Override
     protected void renderTooltip(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!configOpen && RunTab.contains(mouseX - leftPos, mouseY - topPos)) {
+            RunTab.tooltip(graphics, font, mouseX, mouseY, menu.mode(), menu.getCycleTicks() - menu.getProgress());
+            return;
+        }
         int relX = mouseX - this.leftPos;
         int relY = mouseY - this.topPos;
 
@@ -382,11 +391,12 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
 
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
-        return !overConfigWindow(mouseX, mouseY) && super.hasClickedOutside(mouseX, mouseY, left, top, button);
+        return !RunTab.contains(mouseX - left, mouseY - top) && !overConfigWindow(mouseX, mouseY) && super.hasClickedOutside(mouseX, mouseY, left, top, button);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!configOpen && RunTab.click(menu, mouseX - leftPos, mouseY - topPos, button, true)) return true;
         if (overConfigWindow(mouseX, mouseY)) {
             windowClickButton = button;
             if (button == 0) {
@@ -772,6 +782,7 @@ public class FuelCellGeneratorScreen extends AbstractContainerScreen<FuelCellGen
     private static String statusLangKey(FuelCellGeneratorBlockEntity.Status status) {
         return switch (status) {
             case RUNNING -> "gui.mekmg.fuel_cell.status.running";
+            case PAUSED -> "gui.mekmg.run.paused";
             case NO_MEMBRANE -> "gui.mekmg.fuel_cell.status.no_membrane";
             case NO_FUEL -> "gui.mekmg.fuel_cell.status.no_fuel";
             case NO_OXYGEN -> "gui.mekmg.fuel_cell.status.no_oxygen";

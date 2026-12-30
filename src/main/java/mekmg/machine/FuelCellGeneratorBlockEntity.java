@@ -80,6 +80,7 @@ public class FuelCellGeneratorBlockEntity extends BlockEntity implements MenuPro
 
     public int progress;
     private boolean cycleActive;
+    public final RunControl control = new RunControl(this, this::isCycleActive);
     private double cycleMembraneMultiplier;
     private boolean portFlagsApplied;
 
@@ -149,7 +150,8 @@ public class FuelCellGeneratorBlockEntity extends BlockEntity implements MenuPro
         NO_MEMBRANE,
         NO_FUEL,
         NO_OXYGEN,
-        ENERGY_FULL
+        ENERGY_FULL,
+        PAUSED
     }
 
     @Nullable
@@ -411,6 +413,7 @@ public class FuelCellGeneratorBlockEntity extends BlockEntity implements MenuPro
             if (++progress >= getCycleTicks()) {
                 progress = 0;
                 cycleActive = false;
+                control.cycleFinished();
                 cycleMembraneMultiplier = 0.0D;
             }
             setChanged();
@@ -434,6 +437,7 @@ public class FuelCellGeneratorBlockEntity extends BlockEntity implements MenuPro
     }
 
     public Status getStatus() {
+        if (control.paused()) return Status.PAUSED;
         double mult = cycleMembraneMultiplier > 0.0D ? cycleMembraneMultiplier : getInstalledMembraneMultiplier();
         if (mult <= 0.0D) {
             return Status.NO_MEMBRANE;
@@ -456,6 +460,7 @@ public class FuelCellGeneratorBlockEntity extends BlockEntity implements MenuPro
     }
 
     public int getCurrentGenerationFe() {
+        if (control.paused()) return 0;
         double mult = cycleMembraneMultiplier > 0.0D ? cycleMembraneMultiplier : getInstalledMembraneMultiplier();
         if (mult <= 0.0D) {
             return 0;
@@ -607,6 +612,7 @@ public class FuelCellGeneratorBlockEntity extends BlockEntity implements MenuPro
         tag.putInt("Energy", energy.getEnergyStored());
         tag.putInt("Progress", progress);
         tag.putBoolean("CycleActive", cycleActive);
+        control.save(tag);
         tag.putDouble("CycleMembraneMult", cycleMembraneMultiplier);
         tag.put("FuelTank", fuelTank.serializeNBT(registries));
         tag.put("OxygenTank", oxygenTank.serializeNBT(registries));
@@ -619,6 +625,7 @@ public class FuelCellGeneratorBlockEntity extends BlockEntity implements MenuPro
         super.loadAdditional(tag, registries);
         energy.setEnergySilently(tag.getInt("Energy"));
         cycleActive = tag.getBoolean("CycleActive");
+        control.load(tag);
         cycleMembraneMultiplier = cycleActive ? Math.max(0.0D, tag.getDouble("CycleMembraneMult")) : 0.0D;
         progress = cycleActive ? Math.max(0, tag.getInt("Progress")) : 0;
         if (tag.contains("FuelTank")) {

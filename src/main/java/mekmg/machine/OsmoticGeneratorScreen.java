@@ -1,5 +1,6 @@
 package mekmg.machine;
 
+import mekmg.client.RunTab;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -245,6 +246,7 @@ public class OsmoticGeneratorScreen extends AbstractContainerScreen<OsmoticGener
             drawLeftSideTab(graphics, x + SIDE_TAB_X, y + CONFIG_TAB_Y, 0xFFFFFFFF, CONFIG_ICON,
                     !configOpen, hoverConfigTab);
         }
+        RunTab.draw(graphics, x, y, menu.mode(), !configOpen && RunTab.contains(mouseX - x, mouseY - y));
         renderEnergyInfoTab(graphics, x + SIDE_TAB_X, y + ENERGY_TAB_Y, mouseX, mouseY);
 
         // Mekanism-style 256x256 panel background with 4px 9-slice borders on all 4 sides
@@ -302,7 +304,9 @@ public class OsmoticGeneratorScreen extends AbstractContainerScreen<OsmoticGener
         if (progressPct > 0.0D) {
             int progressW = (int) Math.round(progressPct * ARROW_W);
             if (progressW > 0) {
+                if (menu.mode() == RunControl.Mode.FINISH_CYCLE) graphics.setColor(1F, 0.8F, 0.3F, 1F);
                 graphics.blit(PROGRESS, arrowX, arrowY, 0, 8, progressW, ARROW_H, 28, 24);
+                graphics.setColor(1F, 1F, 1F, 1F);
             }
         }
 
@@ -310,7 +314,9 @@ public class OsmoticGeneratorScreen extends AbstractContainerScreen<OsmoticGener
         int ex = x + EFF_X;
         int ey = y + effY();
         drawInnerScreen(graphics, ex, ey, EFF_W, EFF_H);
-        drawCenteredScaledString(graphics, rateDisplayText(), ex + 3, ey + 3, EFF_W - 6, SCREEN_TEXT_COLOR, false);
+        boolean enabled = menu.mode() == RunControl.Mode.ENABLED;
+        drawCenteredScaledString(graphics, enabled ? rateDisplayText() : RunTab.label(menu.mode()).getString(),
+                ex + 3, ey + 3, EFF_W - 6, enabled ? SCREEN_TEXT_COLOR : 0xFFFFCB75, false);
     }
 
     private void renderEnergyInfoTab(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
@@ -330,6 +336,10 @@ public class OsmoticGeneratorScreen extends AbstractContainerScreen<OsmoticGener
 
     @Override
     protected void renderTooltip(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!configOpen && RunTab.contains(mouseX - leftPos, mouseY - topPos)) {
+            RunTab.tooltip(graphics, font, mouseX, mouseY, menu.mode(), menu.getCycleTicks() - menu.getProgress());
+            return;
+        }
         int relX = mouseX - this.leftPos;
         int relY = mouseY - this.topPos;
 
@@ -412,11 +422,12 @@ public class OsmoticGeneratorScreen extends AbstractContainerScreen<OsmoticGener
 
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
-        return !overConfigWindow(mouseX, mouseY) && super.hasClickedOutside(mouseX, mouseY, left, top, button);
+        return !RunTab.contains(mouseX - left, mouseY - top) && !overConfigWindow(mouseX, mouseY) && super.hasClickedOutside(mouseX, mouseY, left, top, button);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!configOpen && RunTab.click(menu, mouseX - leftPos, mouseY - topPos, button, true)) return true;
         if (overConfigWindow(mouseX, mouseY)) {
             windowClickButton = button;
             if (button == 0) {

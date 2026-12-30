@@ -3,6 +3,7 @@ package mekmg.machine.hydro;
 import java.util.UUID;
 import mekmg.MekMGDataComponents;
 import mekmg.item.RotorItem;
+import mekmg.machine.RunControl;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -27,6 +28,7 @@ public final class HydroGeneratorBlockEntity extends BlockEntity implements Menu
     private boolean pushing;
     private HydroBoundingBlockEntity[] shell;
     boolean removing;
+    public final RunControl control = new RunControl(this, null);
     HydroStatus status = HydroStatus.NO_SHAFT;
     private final IEnergyStorage output = new Output();
 
@@ -117,9 +119,10 @@ public final class HydroGeneratorBlockEntity extends BlockEntity implements Menu
             else {
                 status = shaft.check(server, false);
                 if (status == HydroStatus.RUNNING) {
-                    if (energy >= tier.capacity()) status = HydroStatus.FULL;
+                    if (control.paused()) status = HydroStatus.PAUSED;
+                    else if (energy >= tier.capacity()) status = HydroStatus.FULL;
                     else {
-                        var result = r.generate(shaft.rotor(), shaft.water.weight(), tier.capacity() - energy);
+                        var result = r.generate(shaft.rotor(), shaft.water.weight(), tier.capacity() - energy, shaft.advanceSpeed(true));
                         generation = result.display();
                         energy += result.energy();
                         server.blockEntityChanged(shaft.getBlockPos());
@@ -133,9 +136,8 @@ public final class HydroGeneratorBlockEntity extends BlockEntity implements Menu
             }
         }
         if (shaft != null) {
-            int target = status == HydroStatus.BLOCKED ? -1 : 0;
-            if (status == HydroStatus.RUNNING) target = Math.max(1, Math.min(100, 100 * shaft.water.weight() / threshold()));
-            shaft.motion(target);
+            if (status != HydroStatus.RUNNING) shaft.advanceSpeed(false);
+            shaft.motion(status == HydroStatus.BLOCKED ? -1 : shaft.speedPercent());
         }
         push(server);
     }
@@ -225,6 +227,7 @@ public final class HydroGeneratorBlockEntity extends BlockEntity implements Menu
         super.saveAdditional(tag, registries);
         tag.putUUID("Link", id);
         tag.putInt("Energy", energy);
+        control.save(tag);
     }
 
     @Override
@@ -232,6 +235,7 @@ public final class HydroGeneratorBlockEntity extends BlockEntity implements Menu
         super.loadAdditional(tag, registries);
         if (tag.hasUUID("Link")) id = tag.getUUID("Link");
         energy = Math.max(0, tag.getInt("Energy"));
+        control.load(tag);
     }
 
     @Override public Component getDisplayName() { return getBlockState().getBlock().getName(); }

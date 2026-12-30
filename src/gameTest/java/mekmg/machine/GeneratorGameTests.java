@@ -191,4 +191,34 @@ public class GeneratorGameTests {
                 "Loot components did not round-trip");
         test.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void osmoticRunControl(GameTestHelper test) {
+        var l = test.getLevel();
+        var machine = place(test, false);
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(machine.getBlockPos()));
+        var menu = new OsmoticGeneratorMenu(1, player.getInventory(), machine);
+        test.assertTrue(!menu.clickMenuButton(player, 0), "Unopened menu controlled machine");
+        player.containerMenu = menu;
+        test.assertTrue(!menu.clickMenuButton(player, 2), "Unsupported button");
+        menu.clickMenuButton(player, 1);
+        tick(machine, 2);
+        test.assertTrue(machine.control.paused() && machine.getBrineAmount() == 100, "Idle schedule consumed brine");
+        menu.clickMenuButton(player, 0);
+        tick(machine, 3);
+        menu.clickMenuButton(player, 0);
+        machine.loadWithComponents(machine.saveWithoutMetadata(l.registryAccess()), l.registryAccess());
+        tick(machine, 5);
+        test.assertTrue(machine.getProgress() == 3 && machine.isMembraneLocked(), "Paused batch advanced");
+        menu.clickMenuButton(player, 0);
+        menu.clickMenuButton(player, 1);
+        menu.clickMenuButton(player, 1);
+        test.assertTrue(machine.control.mode() == RunControl.Mode.ENABLED, "Cancel failed");
+        menu.clickMenuButton(player, 1);
+        tick(machine, machine.getCycleTicks());
+        test.assertTrue(machine.control.paused() && machine.getWaterAmount() == 100
+                && machine.itemHandler.getStackInSlot(1).getCount() == 1, "Batch outputs lost");
+        test.succeed();
+    }
 }
