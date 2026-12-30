@@ -1,0 +1,19 @@
+{
+  "type": "mekanism:rotary",
+  "fluidInput": {
+    "amount": 1,
+    "fluid": "mekmg:liquid_polystyrene"
+  },
+  "fluidOutput": {
+    "amount": 1,
+    "fluid": "mekmg:liquid_polystyrene"
+  },
+  "gasInput": {
+    "amount": 1,
+    "gas": "mekmg:polystyrene"
+  },
+  "gasOutput": {
+    "amount": 1,
+    "gas": "mekmg:polystyrene"
+  }
+}

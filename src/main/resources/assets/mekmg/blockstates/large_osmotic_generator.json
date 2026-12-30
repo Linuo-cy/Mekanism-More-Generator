@@ -1,0 +1,8 @@
+{
+  "multipart": [
+    { "when": { "facing": "north" }, "apply": { "model": "mekmg:block/large_osmotic_generator" } },
+    { "when": { "facing": "east" }, "apply": { "model": "mekmg:block/large_osmotic_generator", "y": 90 } },
+    { "when": { "facing": "south" }, "apply": { "model": "mekmg:block/large_osmotic_generator", "y": 180 } },
+    { "when": { "facing": "west" }, "apply": { "model": "mekmg:block/large_osmotic_generator", "y": 270 } }
+  ]
+}

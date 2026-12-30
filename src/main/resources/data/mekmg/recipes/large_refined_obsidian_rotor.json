@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB",
+    "BRB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "tag": "forge:storage_blocks/refined_obsidian"
+    },
+    "R": {
+      "item": "mekmg:ingot_reinforced_steel"
+    }
+  },
+  "result": {
+    "item": "mekmg:large_refined_obsidian_rotor"
+  }
+}

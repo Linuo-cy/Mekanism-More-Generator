@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mekmg:block/osmotic_bounding"
+    }
+  }
+}

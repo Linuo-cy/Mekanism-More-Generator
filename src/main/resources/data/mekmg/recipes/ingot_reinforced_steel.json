@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "mekmg:block_reinforced_steel"
+    }
+  ],
+  "result": {
+    "item": "mekmg:ingot_reinforced_steel",
+    "count": 9
+  }
+}

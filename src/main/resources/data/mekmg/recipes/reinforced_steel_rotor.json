@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " M ",
+    "MCM",
+    " M "
+  ],
+  "key": {
+    "C": {
+      "tag": "forge:ingots/copper"
+    },
+    "M": {
+      "item": "mekmg:ingot_reinforced_steel"
+    }
+  },
+  "result": {
+    "item": "mekmg:reinforced_steel_rotor"
+  }
+}

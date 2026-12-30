@@ -1,0 +1,18 @@
+{
+  "type": "mekanism:dissolution",
+  "itemInput": {
+    "amount": 1,
+    "ingredient": {
+      "item": "mekanism:dust_lithium"
+    }
+  },
+  "gasInput": {
+    "amount": 5,
+    "gas": "mekmg:liquefied_coal"
+  },
+  "output": {
+    "amount": 500,
+    "chemicalType": "gas",
+    "gas": "mekmg:hydrogen_rich_solvent"
+  }
+}

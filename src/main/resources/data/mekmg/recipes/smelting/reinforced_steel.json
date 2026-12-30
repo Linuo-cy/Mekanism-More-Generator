@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "mekmg:dust_reinforced_steel"
+  },
+  "result": "mekmg:ingot_reinforced_steel",
+  "cookingtime": 200,
+  "experience": 0.0
+}

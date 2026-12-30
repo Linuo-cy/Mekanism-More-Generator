@@ -1,0 +1,12 @@
+{
+  "type": "mekanism:infusion_conversion",
+  "input": {
+    "ingredient": {
+      "tag": "forge:gems/fluorite"
+    }
+  },
+  "output": {
+    "amount": 20,
+    "infuse_type": "mekmg:fluorine"
+  }
+}

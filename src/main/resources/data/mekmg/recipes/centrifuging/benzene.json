@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:centrifuging",
+  "input": {
+    "amount": 20,
+    "gas": "mekmg:liquefied_coal"
+  },
+  "output": {
+    "amount": 7,
+    "gas": "mekmg:benzene"
+  }
+}

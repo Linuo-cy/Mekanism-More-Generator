@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mekmg:osmotic_generator"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "function": "minecraft:copy_nbt",
+      "source": "block_entity",
+      "ops": [
+        { "source": "Items", "target": "BlockEntityTag.Items", "op": "replace" },
+        { "source": "Energy", "target": "BlockEntityTag.Energy", "op": "replace" },
+        { "source": "Brine", "target": "BlockEntityTag.Brine", "op": "replace" },
+        { "source": "Water", "target": "BlockEntityTag.Water", "op": "replace" },
+        { "source": "SideConfig", "target": "BlockEntityTag.SideConfig", "op": "replace" }
+      ]
+    }
+  ]
+}

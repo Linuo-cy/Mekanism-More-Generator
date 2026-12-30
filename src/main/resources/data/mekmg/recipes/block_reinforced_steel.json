@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "mekmg:ingot_reinforced_steel"
+    }
+  },
+  "result": {
+    "item": "mekmg:block_reinforced_steel"
+  }
+}

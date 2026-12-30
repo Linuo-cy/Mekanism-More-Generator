@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "mekmg:dust_reinforced_steel"
+  },
+  "result": "mekmg:ingot_reinforced_steel",
+  "cookingtime": 100,
+  "experience": 0.0
+}

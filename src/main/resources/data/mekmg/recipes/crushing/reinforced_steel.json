@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "ingredient": {
+      "item": "mekmg:ingot_reinforced_steel"
+    }
+  },
+  "output": {
+    "item": "mekmg:dust_reinforced_steel"
+  }
+}

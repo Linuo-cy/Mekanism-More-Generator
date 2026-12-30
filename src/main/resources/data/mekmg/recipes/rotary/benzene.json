@@ -1,0 +1,19 @@
+{
+  "type": "mekanism:rotary",
+  "fluidInput": {
+    "amount": 1,
+    "fluid": "mekmg:liquid_benzene"
+  },
+  "fluidOutput": {
+    "amount": 1,
+    "fluid": "mekmg:liquid_benzene"
+  },
+  "gasInput": {
+    "amount": 1,
+    "gas": "mekmg:benzene"
+  },
+  "gasOutput": {
+    "amount": 1,
+    "gas": "mekmg:benzene"
+  }
+}

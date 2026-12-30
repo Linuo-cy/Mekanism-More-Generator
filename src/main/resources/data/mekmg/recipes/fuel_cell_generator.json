@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ACA",
+    "TET",
+    "ASA"
+  ],
+  "key": {
+    "A": {
+      "item": "mekanism:alloy_infused"
+    },
+    "C": {
+      "item": "mekanism:advanced_control_circuit"
+    },
+    "T": {
+      "item": "mekanism:basic_chemical_tank"
+    },
+    "E": {
+      "item": "mekanism:electrolytic_core"
+    },
+    "S": {
+      "item": "mekanism:steel_casing"
+    }
+  },
+  "result": {
+    "item": "mekmg:fuel_cell_generator"
+  }
+}

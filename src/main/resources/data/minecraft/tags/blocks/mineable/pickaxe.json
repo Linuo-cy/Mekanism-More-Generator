@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "mekmg:osmotic_generator",
+    "mekmg:large_osmotic_generator",
+    "mekmg:osmotic_bounding",
+    "mekmg:fuel_cell_generator",
+    "mekmg:hydro_generator",
+    "mekmg:drive_shaft",
+    "mekmg:large_hydro_generator",
+    "mekmg:large_drive_shaft",
+    "mekmg:hydro_bounding",
+    "mekmg:block_reinforced_steel"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "mekanism:compressing",
+  "itemInput": {
+    "ingredient": {
+      "tag": "forge:dusts/steel"
+    }
+  },
+  "chemicalInput": {
+    "amount": 1,
+    "gas": "mekanism:osmium"
+  },
+  "output": {
+    "item": "mekmg:dust_reinforced_steel"
+  }
+}

@@ -1,0 +1,29 @@
+# Gradle & build outputs
+.gradle/
+build/
+run/
+out/
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# Local upstream reference repos & local dependency jars
+Mekanism/
+mekmm/
+libs/
+blockbench/
+readme.md
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+hs_err_pid*

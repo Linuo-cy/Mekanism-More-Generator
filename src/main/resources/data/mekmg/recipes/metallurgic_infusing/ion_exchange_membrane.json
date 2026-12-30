@@ -1,0 +1,16 @@
+{
+  "type": "mekanism:metallurgic_infusing",
+  "chemicalInput": {
+    "amount": 100,
+    "infuse_type": "mekmg:fluorine"
+  },
+  "itemInput": {
+    "amount": 3,
+    "ingredient": {
+      "item": "mekanism:hdpe_sheet"
+    }
+  },
+  "output": {
+    "item": "mekmg:ion_exchange_membrane"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    { "when": { "facing": "north" }, "apply": { "model": "mekmg:block/fuel_cell_generator", "y": 0 } },
+    { "when": { "facing": "east" }, "apply": { "model": "mekmg:block/fuel_cell_generator", "y": 90 } },
+    { "when": { "facing": "south" }, "apply": { "model": "mekmg:block/fuel_cell_generator", "y": 180 } },
+    { "when": { "facing": "west" }, "apply": { "model": "mekmg:block/fuel_cell_generator", "y": 270 } },
+    { "when": { "port_north": "true" }, "apply": { "model": "mekmg:block/port_north" } },
+    { "when": { "port_south": "true" }, "apply": { "model": "mekmg:block/port_south" } },
+    { "when": { "port_east": "true" }, "apply": { "model": "mekmg:block/port_east" } },
+    { "when": { "port_west": "true" }, "apply": { "model": "mekmg:block/port_west" } },
+    { "when": { "port_up": "true" }, "apply": { "model": "mekmg:block/port_up" } },
+    { "when": { "port_down": "true" }, "apply": { "model": "mekmg:block/port_down" } }
+  ]
+}

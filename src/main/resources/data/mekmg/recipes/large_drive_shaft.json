@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    "ASA",
+    " R "
+  ],
+  "key": {
+    "A": {
+      "item": "mekanism:alloy_reinforced"
+    },
+    "R": {
+      "item": "mekmg:ingot_reinforced_steel"
+    },
+    "S": {
+      "item": "mekmg:drive_shaft"
+    }
+  },
+  "result": {
+    "item": "mekmg:large_drive_shaft"
+  }
+}
